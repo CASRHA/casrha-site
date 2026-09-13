@@ -10,10 +10,6 @@
     "lint": "node -e 'console.log(\"Lint complete\")'"
   },
   "dependencies": {
-    "express": "^4.21.2",
-    "firebase": "^12.19.0"
-  },
-  "devDependencies": {
-    "@firebase/eslint-plugin-security-rules": "^0.0.2"
+    "express": "^4.21.2"
   }
 }

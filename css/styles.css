@@ -765,217 +765,271 @@ h3 { font-size: clamp(1.2rem, 1.05rem + 0.8vw, 1.5rem); }
   width: 100%;
 }
 
-/* ===================== FIREBASE AUTH & MODAL STYLES ===================== */
-.btn--auth {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  background: #ffffff;
-  color: var(--indigo);
-  border: 1px solid rgba(38, 36, 111, 0.18);
-  font-weight: 600;
-  font-size: 0.88rem;
-  padding: 0.45rem 0.95rem;
-  border-radius: var(--r-pill);
-  box-shadow: 0 1px 3px rgba(0,0,0,0.06);
-  transition: all 0.2s var(--ease);
-  cursor: pointer;
-  white-space: nowrap;
-}
-.btn--auth:hover {
-  background: #f5f6ff;
-  border-color: var(--indigo);
-  transform: translateY(-1px);
-}
-
-.auth-user-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  background: rgba(255, 255, 255, 0.95);
-  border: 1px solid rgba(38, 36, 111, 0.16);
-  padding: 0.3rem 0.75rem 0.3rem 0.35rem;
-  border-radius: var(--r-pill);
-  font-size: 0.88rem;
-  font-weight: 600;
-  color: var(--indigo);
-  cursor: pointer;
-  transition: all 0.2s var(--ease);
-}
-.auth-user-chip:hover {
-  background: #ffffff;
-  box-shadow: var(--shadow-sm);
-}
-.auth-avatar {
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  object-fit: cover;
-}
-.auth-initial {
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  background: var(--magenta);
-  color: #fff;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 0.82rem;
-  font-weight: 700;
-}
-.auth-name {
-  max-width: 90px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.auth-dropdown {
-  position: absolute;
-  top: calc(100% + 8px);
-  right: 0;
-  background: #ffffff;
-  border-radius: var(--r-md);
-  box-shadow: var(--shadow-md);
-  border: 1px solid rgba(38, 36, 111, 0.1);
-  min-width: 210px;
-  z-index: 1000;
-  overflow: hidden;
-  animation: auth-fade 0.15s ease-out;
-}
-@keyframes auth-fade {
-  from { opacity: 0; transform: translateY(-4px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-.auth-dropdown__header {
-  padding: 0.85rem 1rem;
-  border-bottom: 1px solid rgba(0,0,0,0.06);
-  background: #fafbff;
-}
-.auth-dropdown__header strong {
-  display: block;
-  font-size: 0.92rem;
-  color: var(--indigo);
-}
-.auth-dropdown__header small {
-  display: block;
-  color: var(--ink-soft);
-  font-size: 0.78rem;
-  word-break: break-all;
-}
-.auth-dropdown__item {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  width: 100%;
-  padding: 0.65rem 1rem;
-  font-size: 0.88rem;
-  color: var(--ink);
-  background: none;
-  border: none;
-  text-align: left;
-  text-decoration: none;
-  cursor: pointer;
-  transition: background 0.15s;
-}
-.auth-dropdown__item:hover {
-  background: #f3f4ff;
-  color: var(--indigo);
-}
-.auth-dropdown__item--danger {
-  color: #d93025;
-  border-top: 1px solid rgba(0,0,0,0.06);
-}
-.auth-dropdown__item--danger:hover {
-  background: #fff5f5;
-  color: #b31412;
-}
-
 /* Modal for Partner Inquiries */
 .casrha-modal-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(18, 18, 59, 0.65);
-  backdrop-filter: blur(4px);
+  background: rgba(14, 13, 46, 0.72);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   z-index: 10001;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 1rem;
+  padding: clamp(1rem, 3vw, 2rem);
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.25s var(--ease);
+  transition: opacity 0.28s var(--ease);
 }
+
 .casrha-modal-backdrop.is-open {
   opacity: 1;
   pointer-events: auto;
 }
+
 .casrha-modal {
   background: #ffffff;
-  border-radius: var(--r-md);
-  padding: clamp(1.4rem, 4vw, 2.2rem);
-  max-width: 520px;
+  border-radius: 24px;
+  max-width: 580px;
   width: 100%;
-  max-height: 90vh;
-  overflow-y: auto;
-  box-shadow: var(--shadow-lg);
+  max-height: min(92vh, 760px);
+  box-shadow: 0 25px 60px -15px rgba(20, 19, 63, 0.38), 0 0 0 1px rgba(38, 36, 111, 0.08);
   position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transform: translateY(20px) scale(0.97);
+  transition: transform 0.3s var(--ease), opacity 0.3s var(--ease);
 }
+
+.casrha-modal-backdrop.is-open .casrha-modal {
+  transform: translateY(0) scale(1);
+}
+
+/* Modal Header */
+.casrha-modal__header {
+  padding: 1.6rem 2rem 1.25rem;
+  background: linear-gradient(180deg, #f8f9fe 0%, #ffffff 100%);
+  border-bottom: 1px solid var(--line);
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.casrha-modal__badge-icon {
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, rgba(38, 36, 111, 0.08) 0%, rgba(224, 26, 128, 0.12) 100%);
+  color: var(--indigo);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(38, 36, 111, 0.1);
+}
+
+.casrha-modal__header-content {
+  flex: 1;
+  padding-right: 2.2rem;
+}
+
+.casrha-modal__title {
+  font-family: var(--font-head);
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--indigo);
+  letter-spacing: -0.015em;
+  margin: 0;
+  line-height: 1.25;
+}
+
+.casrha-modal__subtitle {
+  font-family: var(--font-body);
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+  margin: 0.35rem 0 0 0;
+  line-height: 1.45;
+}
+
+/* Close Button */
 .casrha-modal__close {
   position: absolute;
-  top: 1.2rem;
-  right: 1.2rem;
-  background: #f1f2fc;
-  border: none;
+  top: 1.25rem;
+  right: 1.25rem;
+  background: #edf0f8;
+  border: 1px solid rgba(38, 36, 111, 0.08);
   border-radius: 50%;
-  width: 34px;
-  height: 34px;
+  width: 36px;
+  height: 36px;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
   color: var(--indigo);
-  font-size: 1.2rem;
-  transition: all 0.2s;
+  transition: all 0.2s var(--ease);
+  padding: 0;
+  line-height: 1;
 }
+
 .casrha-modal__close:hover {
   background: var(--magenta);
-  color: #fff;
+  color: #ffffff;
+  border-color: var(--magenta);
+  transform: rotate(90deg);
 }
-.casrha-modal h3 {
-  color: var(--indigo);
-  font-size: 1.35rem;
-  margin-bottom: 0.4rem;
+
+/* Modal Body / Scrollable Content */
+.casrha-modal__body {
+  padding: 1.5rem 2rem 1.8rem;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(38, 36, 111, 0.2) transparent;
 }
-.casrha-modal p {
-  color: var(--ink-soft);
-  font-size: 0.92rem;
-  margin-bottom: 1.2rem;
+
+.casrha-modal__body::-webkit-scrollbar {
+  width: 6px;
 }
+.casrha-modal__body::-webkit-scrollbar-thumb {
+  background-color: rgba(38, 36, 111, 0.2);
+  border-radius: 999px;
+}
+
+/* Two-column layout on larger viewports */
+.casrha-form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+@media (max-width: 560px) {
+  .casrha-form-row {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .casrha-modal {
+    border-radius: 20px;
+    max-height: 94vh;
+  }
+  .casrha-modal__header {
+    padding: 1.25rem 1.25rem 1rem;
+  }
+  .casrha-modal__body {
+    padding: 1.25rem 1.25rem 1.5rem;
+  }
+}
+
 .casrha-form-group {
-  margin-bottom: 1rem;
+  margin-bottom: 1.05rem;
 }
+
 .casrha-form-group label {
   display: block;
-  font-size: 0.85rem;
+  font-size: 0.82rem;
   font-weight: 600;
   color: var(--indigo);
-  margin-bottom: 0.35rem;
+  margin-bottom: 0.38rem;
+  letter-spacing: 0.01em;
 }
+
+.casrha-form-group .req-star {
+  color: var(--magenta);
+  margin-left: 2px;
+}
+
 .casrha-form-control {
   width: 100%;
-  padding: 0.7rem 0.9rem;
-  font-size: 0.92rem;
-  border: 1px solid rgba(38, 36, 111, 0.2);
-  border-radius: var(--r-sm);
-  background: #fafbff;
-  transition: border-color 0.2s;
+  padding: 0.72rem 0.95rem;
+  font-size: 0.9rem;
+  font-family: var(--font-body);
+  color: var(--ink);
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+  background: #fbfbfe;
+  transition: all 0.2s var(--ease);
+  box-sizing: border-box;
 }
+
+.casrha-form-control:hover {
+  border-color: rgba(38, 36, 111, 0.3);
+  background: #ffffff;
+}
+
 .casrha-form-control:focus {
   outline: none;
   border-color: var(--magenta);
   background: #ffffff;
+  box-shadow: 0 0 0 3.5px rgba(224, 26, 128, 0.12);
+}
+
+.casrha-form-control::placeholder {
+  color: #9ba0be;
+  font-size: 0.88rem;
+}
+
+select.casrha-form-control {
+  cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2326246F' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 1rem center;
+  background-size: 16px 16px;
+  padding-right: 2.5rem;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+textarea.casrha-form-control {
+  resize: vertical;
+  min-height: 84px;
+  line-height: 1.5;
+}
+
+/* Modal Submit Button */
+.btn--modal-submit {
+  width: 100%;
+  padding: 0.85rem 1.5rem;
+  font-family: var(--font-head);
+  font-size: 0.98rem;
+  font-weight: 600;
+  color: #ffffff;
+  background: var(--grad-cta);
+  border: none;
+  border-radius: var(--r-pill);
+  box-shadow: var(--shadow-cta);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  transition: all 0.25s var(--ease);
+  margin-top: 0.4rem;
+}
+
+.btn--modal-submit:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px rgba(224, 26, 128, 0.42);
+}
+
+.btn--modal-submit:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.btn--modal-submit:disabled {
+  opacity: 0.75;
+  cursor: not-allowed;
+}
+
+/* Modal Status Message Container */
+#inquiryStatusMessage {
+  padding: 0.85rem 1rem;
+  border-radius: 12px;
+  font-size: 0.88rem;
+  line-height: 1.45;
+  margin-bottom: 1.1rem;
+  background: #eef9f2;
+  border: 1px solid #b7ebd0;
+  color: #0f6c38;
 }
 
 
