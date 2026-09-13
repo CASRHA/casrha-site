@@ -65,6 +65,7 @@
           <a href="#team">Facilitators</a>
         </nav>
         <div class="nav__actions">
+          <div id="authContainer" class="nav__auth"></div>
           <button data-pwa-install class="btn btn--install" style="display:none;" type="button" aria-label="Install CASRHA App">
             <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
             <span>Install App</span>
@@ -485,7 +486,7 @@
             <div class="card__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg></div>
             <h3>Partner with us</h3>
             <p>Invite CASRHA to your school, church or organization, or collaborate on an outreach.</p>
-            <a href="mailto:info@casrhafoundation.org" class="btn btn--outline" style="margin-top:1rem;">Contact us</a>
+            <button id="openInquiryModalBtn" class="btn btn--outline" style="margin-top:1rem;" type="button">Submit an Inquiry</button>
           </article>
           <article class="card reveal" data-delay="2">
             <div class="card__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg></div>
@@ -559,6 +560,118 @@
     <img src="" alt="" />
   </div>
 
+  <!-- Partner / Inquiry Modal (Firestore-connected) -->
+  <div id="inquiryModalBackdrop" class="casrha-modal-backdrop" aria-hidden="true">
+    <div class="casrha-modal" role="dialog" aria-labelledby="inquiryModalTitle">
+      <button id="closeInquiryModalBtn" class="casrha-modal__close" aria-label="Close modal">&times;</button>
+      <h3 id="inquiryModalTitle">Partner with CASRHA</h3>
+      <p>Invite us to your school, church, or organization, or request an outreach collaboration.</p>
+
+      <form id="partnerInquiryForm">
+        <div class="casrha-form-group">
+          <label for="inqName">Your Name <span style="color:#d93025;">*</span></label>
+          <input type="text" id="inqName" class="casrha-form-control" required placeholder="e.g. Pastor Paul Ade / Mrs. Bisi" maxlength="100" />
+        </div>
+        <div class="casrha-form-group">
+          <label for="inqEmail">Email Address <span style="color:#d93025;">*</span></label>
+          <input type="email" id="inqEmail" class="casrha-form-control" required placeholder="e.g. contact@church.org" maxlength="120" />
+        </div>
+        <div class="casrha-form-group">
+          <label for="inqPhone">Phone / WhatsApp Number</label>
+          <input type="tel" id="inqPhone" class="casrha-form-control" placeholder="e.g. 0803 000 0000" maxlength="25" />
+        </div>
+        <div class="casrha-form-group">
+          <label for="inqOrg">School / Church / Organization</label>
+          <input type="text" id="inqOrg" class="casrha-form-control" placeholder="e.g. Living Word Academy" maxlength="120" />
+        </div>
+        <div class="casrha-form-group">
+          <label for="inqType">Inquiry Type</label>
+          <select id="inqType" class="casrha-form-control">
+            <option value="partner" selected>School / Church Outreach Partnership</option>
+            <option value="training">Facilitator / Mentor Training Request</option>
+            <option value="volunteer">Volunteer with CASRHA</option>
+            <option value="general">General Inquiry</option>
+          </select>
+        </div>
+        <div class="casrha-form-group">
+          <label for="inqMessage">Message / Proposed Dates &amp; Audience <span style="color:#d93025;">*</span></label>
+          <textarea id="inqMessage" class="casrha-form-control" rows="3" required placeholder="Tell us about your audience, location, or goals..." maxlength="1500"></textarea>
+        </div>
+        <div id="inquiryStatusMessage" style="margin-bottom:1rem; font-size:0.9rem; display:none;"></div>
+        <button type="submit" id="submitInquiryBtn" class="btn btn--cta btn--block">Submit Inquiry</button>
+      </form>
+    </div>
+  </div>
+
   <script src="js/main.js" defer></script>
+  <script type="module" src="js/firebase.js"></script>
+  <script type="module">
+    import { submitPartnerInquiryToFirestore } from './js/firebase.js';
+
+    const openBtn = document.getElementById('openInquiryModalBtn');
+    const closeBtn = document.getElementById('closeInquiryModalBtn');
+    const modalBackdrop = document.getElementById('inquiryModalBackdrop');
+    const form = document.getElementById('partnerInquiryForm');
+    const statusMsg = document.getElementById('inquiryStatusMessage');
+    const submitBtn = document.getElementById('submitInquiryBtn');
+
+    if (openBtn && modalBackdrop) {
+      openBtn.addEventListener('click', () => {
+        modalBackdrop.classList.add('is-open');
+        modalBackdrop.setAttribute('aria-hidden', 'false');
+      });
+    }
+
+    if (closeBtn && modalBackdrop) {
+      closeBtn.addEventListener('click', () => {
+        modalBackdrop.classList.remove('is-open');
+        modalBackdrop.setAttribute('aria-hidden', 'true');
+      });
+      modalBackdrop.addEventListener('click', (e) => {
+        if (e.target === modalBackdrop) {
+          modalBackdrop.classList.remove('is-open');
+          modalBackdrop.setAttribute('aria-hidden', 'true');
+        }
+      });
+    }
+
+    if (form) {
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Submitting to CASRHA…';
+        statusMsg.style.display = 'none';
+
+        try {
+          const inquiryData = {
+            name: document.getElementById('inqName').value,
+            email: document.getElementById('inqEmail').value,
+            phone: document.getElementById('inqPhone').value,
+            organization: document.getElementById('inqOrg').value,
+            inquiryType: document.getElementById('inqType').value,
+            message: document.getElementById('inqMessage').value,
+          };
+
+          const result = await submitPartnerInquiryToFirestore(inquiryData);
+          statusMsg.style.display = 'block';
+          statusMsg.style.color = '#0f9d58';
+          statusMsg.innerHTML = `<strong>Thank you!</strong> Your inquiry (Ref: <code>${result.inquiryId}</code>) has been securely received by CASRHA. We will reach out shortly.`;
+          form.reset();
+          submitBtn.textContent = 'Inquiry Sent';
+          setTimeout(() => {
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Submit Another Inquiry';
+          }, 4000);
+        } catch (err) {
+          console.error('Inquiry submission error:', err);
+          statusMsg.style.display = 'block';
+          statusMsg.style.color = '#d93025';
+          statusMsg.textContent = 'There was an error saving your inquiry. Please try again or reach out on WhatsApp.';
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Submit Inquiry';
+        }
+      });
+    }
+  </script>
 </body>
 </html>

@@ -66,6 +66,15 @@ const TEXT_LAYOUT = {
     weight: "normal",
     color: "#111111",
     font: "Georgia, 'Times New Roman', serif"
+  },
+  certId: {
+    x: 0.228,         // aligns with left signature / reference block
+    y: 0.788,         // aligned with date line
+    maxWidthFrac: 0.26,
+    fontSize: 0.015,
+    weight: "normal",
+    color: "#444444",
+    font: "'Courier New', Courier, monospace"
   }
 };
 
@@ -251,24 +260,55 @@ async function handleSubmit(event) {
   setLoading(true);
 
   const certDate = formatCertificateDate(isoDate);
+  const certId = "CASRHA-" + new Date().getFullYear() + "-" + Math.random().toString(36).substring(2, 8).toUpperCase();
 
   try {
-    // 1) Log the submission to Google Sheets (non-blocking failure).
-    await logToSheet({ fullName: name, trainingDate: isoDate, ...fields });
+    // 1) Log the certificate to Firebase Firestore database
+    if (window.CASRHA_FIREBASE && window.CASRHA_FIREBASE.saveCertificateToFirestore) {
+      try {
+        await window.CASRHA_FIREBASE.saveCertificateToFirestore({
+          certificateId: certId,
+          fullName: name,
+          phone: fields.phone,
+          batch: fields.batch,
+          outreachType: fields.outreachType,
+          audience: fields.audience,
+          participants: fields.participants,
+          outreachDates: fields.outreachDates,
+          venue: fields.venue,
+          report: fields.report,
+          trainingDate: isoDate,
+          telegramUpload: fields.telegramUpload,
+        });
+      } catch (dbErr) {
+        console.warn("[CASRHA] Firestore recording non-blocking notice:", dbErr);
+      }
+    }
 
-    // 2) Render the certificate onto the canvas.
-    renderCertificate(name, certDate);
+    // 2) Log the submission to Google Sheets (non-blocking failure).
+    await logToSheet({ fullName: name, trainingDate: isoDate, certificateId: certId, ...fields });
 
-    // 3) Reveal preview + downloads.
+    // 3) Render the certificate onto the canvas with official reference ID.
+    renderCertificate(name, certDate, certId);
+
+    // 4) Update verification badge in preview UI
+    const metaBadge = document.getElementById("certMetaBadge");
+    const displayCertId = document.getElementById("displayCertId");
+    if (metaBadge && displayCertId) {
+      displayCertId.textContent = certId;
+      metaBadge.classList.remove("d-none");
+    }
+
+    // 5) Reveal preview + downloads.
     previewPlaceholder.classList.add("d-none");
     previewWrapper.classList.remove("d-none");
     downloadRow.classList.remove("d-none");
 
-    // 4) Remember for duplicate guard.
+    // 6) Remember for duplicate guard.
     lastSubmitKey = key;
     lastSubmitTime = now;
 
-    showToast("success", "Certificate ready", "Your certificate has been generated. You can download it below.");
+    showToast("success", "Certificate ready", `Generated & recorded in database with Ref: ${certId}`);
   } catch (err) {
     console.error(err);
     showToast("error", "Something went wrong", "We couldn't generate your certificate. Please try again.");
@@ -287,7 +327,7 @@ function setLoading(isLoading) {
 /* =====================================================================
    CERTIFICATE RENDERING (HTML5 Canvas)
    ===================================================================== */
-function renderCertificate(name, dateText) {
+function renderCertificate(name, dateText, certId) {
   const W = canvas.width;
   const H = canvas.height;
 
@@ -300,6 +340,11 @@ function renderCertificate(name, dateText) {
 
   // ---- Draw the DATE ----
   drawFittedText(dateText, TEXT_LAYOUT.date, W, H);
+
+  // ---- Draw the CERT ID ----
+  if (certId) {
+    drawFittedText(`Ref: ${certId}`, TEXT_LAYOUT.certId, W, H);
+  }
 }
 
 /*
@@ -488,3 +533,101 @@ function escapeHtml(str) {
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
 }
+
+/* =====================================================================
+   CERTIFICATE VERIFICATION & AUTH SYNCHRONIZATION
+   ===================================================================== */
+document.addEventListener("DOMContentLoaded", () => {
+  // Tab Switching
+  const tabRequestBtn = $("tabRequestBtn");
+  const tabVerifyBtn = $("tabVerifyBtn");
+  const requestPanel = $("requestPanel");
+  const verifyPanel = $("verifyPanel");
+
+  if (tabRequestBtn && tabVerifyBtn && requestPanel && verifyPanel) {
+    tabRequestBtn.addEventListener("click", () => {
+      tabRequestBtn.classList.add("active");
+      tabVerifyBtn.classList.remove("active");
+      requestPanel.classList.remove("d-none");
+      verifyPanel.classList.add("d-none");
+    });
+
+    tabVerifyBtn.addEventListener("click", () => {
+      tabVerifyBtn.classList.add("active");
+      tabRequestBtn.classList.remove("active");
+      requestPanel.classList.add("d-none");
+      verifyPanel.classList.remove("d-none");
+    });
+  }
+
+  // Verification Search
+  const doVerifyBtn = $("doVerifyBtn");
+  const verifyCertIdInput = $("verifyCertIdInput");
+  const verifyOutput = $("verifyOutput");
+
+  if (doVerifyBtn && verifyCertIdInput && verifyOutput) {
+    doVerifyBtn.addEventListener("click", async () => {
+      const idToVerify = verifyCertIdInput.value.trim();
+      if (!idToVerify) {
+        showToast("error", "Input required", "Please enter a Certificate ID to verify.");
+        return;
+      }
+      doVerifyBtn.disabled = true;
+      doVerifyBtn.textContent = "Querying Registry...";
+      verifyOutput.classList.add("d-none");
+
+      try {
+        if (!window.CASRHA_FIREBASE || !window.CASRHA_FIREBASE.verifyCertificateFromFirestore) {
+          throw new Error("Firebase registry is connecting. Please retry in a few moments.");
+        }
+        const result = await window.CASRHA_FIREBASE.verifyCertificateFromFirestore(idToVerify);
+        verifyOutput.classList.remove("d-none");
+        if (result && result.found) {
+          const cert = result.data;
+          verifyOutput.innerHTML = `
+            <div class="verify-result-card">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="verify-badge valid">
+                  <svg width="14" height="14" fill="currentColor" viewBox="0 0 16 16"><path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zm-3.97-3.03a.75.75 0 0 0-1.08.022L7.477 9.417 5.384 7.323a.75.75 0 0 0-1.06 1.06L6.97 11.03a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 0 0-.01-1.05z"/></svg>
+                  Verified Certificate
+                </span>
+                <span class="text-muted small font-monospace">${escapeHtml(cert.certificateId)}</span>
+              </div>
+              <h5 class="mb-1 text-primary fw-bold">${escapeHtml(cert.fullName)}</h5>
+              <p class="mb-1 small"><strong>Batch:</strong> ${escapeHtml(cert.batch || 'N/A')}</p>
+              <p class="mb-1 small"><strong>Outreach Type:</strong> ${escapeHtml(cert.outreachType || 'N/A')}</p>
+              <p class="mb-1 small"><strong>Training Date:</strong> ${escapeHtml(cert.trainingDate || 'N/A')}</p>
+              <p class="mb-0 small text-success"><strong>Authentication:</strong> Officially Registered by CASRHA Foundation</p>
+            </div>
+          `;
+          showToast("success", "Certificate Verified", "The certificate was confirmed in the official CASRHA registry.");
+        } else {
+          verifyOutput.innerHTML = `
+            <div class="verify-result-card">
+              <span class="verify-badge invalid mb-2">
+                <svg width="14" height="14" fill="currentColor" viewBox="0 0 16 16"><path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM8 4a.905.905 0 0 0-.9.995l.35 3.507a.552.552 0 0 0 1.1 0l.35-3.507A.905.905 0 0 0 8 4zm.002 6a1 1 0 1 0 0 2 1 1 0 0 0 0-2z"/></svg>
+                Record Not Found
+              </span>
+              <p class="mb-0 small text-muted">No record found with ID <code>${escapeHtml(idToVerify)}</code>. Please check the reference code on your certificate.</p>
+            </div>
+          `;
+          showToast("error", "Not Found", "No certificate found matching that code.");
+        }
+      } catch (err) {
+        console.error(err);
+        showToast("error", "Verification Error", "Could not complete lookup. Please check network connection.");
+      } finally {
+        doVerifyBtn.disabled = false;
+        doVerifyBtn.textContent = "Verify in Database";
+      }
+    });
+  }
+});
+
+// Auto-fill participant name if logged in
+window.addEventListener("casrha-auth-changed", (e) => {
+  const user = e.detail?.user;
+  if (user && user.displayName && fullNameInput && !fullNameInput.value) {
+    fullNameInput.value = user.displayName;
+  }
+});

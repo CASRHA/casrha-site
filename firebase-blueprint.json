@@ -1,0 +1,245 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "User profile data for registered attendees, volunteers, and facilitators",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "User UID matching auth.uid",
+          "maxLength": 128
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "User primary email address",
+          "maxLength": 256
+        },
+        "displayName": {
+          "type": "string",
+          "description": "User display or legal name",
+          "maxLength": 120
+        },
+        "photoURL": {
+          "type": "string",
+          "description": "User profile avatar URL",
+          "maxLength": 512
+        },
+        "role": {
+          "type": "string",
+          "description": "User authorization role",
+          "enum": ["user", "facilitator", "admin"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Account creation timestamp"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Profile last update timestamp"
+        }
+      },
+      "required": ["id", "email", "role", "createdAt"]
+    },
+    "Admin": {
+      "title": "Admin",
+      "description": "Designated administrator identity document for elevated privilege verification",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Admin email address",
+          "maxLength": 256
+        },
+        "addedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp when admin role was granted"
+        }
+      },
+      "required": ["email", "addedAt"]
+    },
+    "Certificate": {
+      "title": "Certificate",
+      "description": "Wholesome Sex Education training completion certificate record",
+      "type": "object",
+      "properties": {
+        "certificateId": {
+          "type": "string",
+          "description": "Unique certificate identifier code",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 64
+        },
+        "fullName": {
+          "type": "string",
+          "description": "Recipient full legal name printed on the certificate",
+          "maxLength": 120
+        },
+        "phone": {
+          "type": "string",
+          "description": "Recipient contact phone number",
+          "maxLength": 30
+        },
+        "batch": {
+          "type": "string",
+          "description": "Training batch or group identification",
+          "maxLength": 64
+        },
+        "outreachType": {
+          "type": "string",
+          "description": "Type of practical outreach conducted",
+          "maxLength": 64
+        },
+        "audience": {
+          "type": "string",
+          "description": "Category of audience taught",
+          "maxLength": 128
+        },
+        "participants": {
+          "type": "string",
+          "description": "Number or estimation of participants reached",
+          "maxLength": 64
+        },
+        "outreachDates": {
+          "type": "string",
+          "description": "Dates when practical outreach was conducted",
+          "maxLength": 128
+        },
+        "venue": {
+          "type": "string",
+          "description": "Venue or location of outreach",
+          "maxLength": 256
+        },
+        "report": {
+          "type": "string",
+          "description": "Summary report of outreach impact and findings",
+          "maxLength": 3000
+        },
+        "trainingDate": {
+          "type": "string",
+          "description": "Month/year of training completion",
+          "maxLength": 64
+        },
+        "telegramUpload": {
+          "type": "string",
+          "description": "Confirmation of photo evidence upload to Telegram group",
+          "maxLength": 20
+        },
+        "declaration": {
+          "type": "string",
+          "description": "Acknowledgment that information provided is accurate",
+          "maxLength": 10
+        },
+        "status": {
+          "type": "string",
+          "description": "Verification status of certificate",
+          "enum": ["pending", "verified", "issued"]
+        },
+        "userId": {
+          "type": "string",
+          "description": "UID of creator or submitter if authenticated",
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Submission timestamp"
+        }
+      },
+      "required": ["certificateId", "fullName", "outreachType", "trainingDate", "status", "createdAt"]
+    },
+    "PartnerInquiry": {
+      "title": "PartnerInquiry",
+      "description": "Inquiry or partnership request submitted to CASRHA Foundation",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Contact person name",
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Contact email address",
+          "maxLength": 256
+        },
+        "phone": {
+          "type": "string",
+          "description": "Contact phone number",
+          "maxLength": 30
+        },
+        "organization": {
+          "type": "string",
+          "description": "School, church, or organization name",
+          "maxLength": 150
+        },
+        "inquiryType": {
+          "type": "string",
+          "description": "Category of inquiry or partnership",
+          "enum": ["partner", "training", "volunteer", "general"]
+        },
+        "message": {
+          "type": "string",
+          "description": "Details of the inquiry or collaboration proposal",
+          "maxLength": 2000
+        },
+        "status": {
+          "type": "string",
+          "description": "Processing status of the inquiry",
+          "enum": ["new", "reviewed", "contacted"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Inquiry submission timestamp"
+        }
+      },
+      "required": ["name", "email", "inquiryType", "message", "status", "createdAt"]
+    },
+    "TestConnection": {
+      "title": "TestConnection",
+      "description": "Health check document for testing connection to Firestore at application boot",
+      "type": "object",
+      "properties": {
+        "message": {
+          "type": "string",
+          "description": "Status message",
+          "maxLength": 100
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Health check ping timestamp"
+        }
+      },
+      "required": ["message"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "Stores user profile and account information"
+    },
+    "/admins/{adminId}": {
+      "schema": "Admin",
+      "description": "Trusted documents defining authorized administrators"
+    },
+    "/certificates/{certificateId}": {
+      "schema": "Certificate",
+      "description": "Wholesome sex education completion certificate records"
+    },
+    "/partnerInquiries/{inquiryId}": {
+      "schema": "PartnerInquiry",
+      "description": "Partnership, outreach, and training inquiries"
+    },
+    "/test/{docId}": {
+      "schema": "TestConnection",
+      "description": "System health check connection test document"
+    }
+  }
+}
