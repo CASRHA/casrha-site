@@ -13,7 +13,13 @@
   <meta property="og:type" content="website" />
   <meta property="og:image" content="assets/outreach/hero-main.jpg" />
 
-  <link rel="icon" type="image/png" href="assets/logo/casrha-round.jpg" />
+  <link rel="icon" type="image/png" href="favicon.png" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="CASRHA" />
 
   <!-- Fonts: preconnect + display swap for speed -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -67,11 +73,17 @@
           <a href="index.html#programs">Programs</a>
           <a href="sac.html" class="is-active">SAC</a>
           <a href="psetac.html">PSETAC</a>
+          <a href="certificate-request/index.html">Certificate</a>
           <a href="index.html#impact">Impact</a>
           <a href="about.html#team">Facilitators</a>
-          <a href="index.html#involved">Get Involved</a>
         </nav>
-        <a href="index.html#donate" class="btn btn--cta">Donate</a>
+        <div class="nav__actions">
+          <button data-pwa-install class="btn btn--install" style="display:none;" type="button" aria-label="Install CASRHA App">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span>Install App</span>
+          </button>
+          <a href="index.html#donate" class="btn btn--cta">Donate</a>
+        </div>
       </div>
     </div>
   </header>

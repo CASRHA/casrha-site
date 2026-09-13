@@ -638,3 +638,130 @@ h3 { font-size: clamp(1.2rem, 1.05rem + 0.8vw, 1.5rem); }
   color: #fff;
   box-shadow: 0 16px 34px rgba(37, 211, 102, 0.45);
 }
+
+/* ---------------------------------------------------------------
+   PWA INSTALL & OFFLINE CONNECTIVITY
+   --------------------------------------------------------------- */
+.btn--install {
+  --_bg: var(--indigo);
+  --_fg: #ffffff;
+  border: 1.5px solid rgba(255, 255, 255, 0.25);
+  font-family: var(--font-head);
+  font-weight: 600;
+  font-size: 0.85rem;
+  padding: 0.45rem 0.95rem;
+  border-radius: var(--r-pill);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  transition: all 0.2s var(--ease);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.header .btn--install {
+  background: var(--indigo-900);
+  color: #ffffff;
+  border-color: var(--indigo-900);
+}
+.header .btn--install:hover {
+  background: var(--magenta-600);
+  border-color: var(--magenta-600);
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+.offline-toast {
+  position: fixed;
+  bottom: 24px;
+  left: 24px;
+  z-index: 9999;
+  background: var(--indigo-900);
+  color: #ffffff;
+  padding: 0.65rem 1.2rem;
+  border-radius: var(--r-pill);
+  box-shadow: var(--shadow-lg);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  font-size: 0.88rem;
+  font-weight: 500;
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.3s var(--ease), transform 0.3s var(--ease);
+  pointer-events: none;
+}
+.offline-toast.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+.offline-toast .pulse-dot {
+  width: 9px;
+  height: 9px;
+  background: #f4b53f;
+  border-radius: 50%;
+  box-shadow: 0 0 0 0 rgba(244, 181, 63, 0.7);
+  animation: pwa-pulse 2s infinite;
+}
+@keyframes pwa-pulse {
+  0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(244, 181, 63, 0.7); }
+  70% { transform: scale(1); box-shadow: 0 0 0 7px rgba(244, 181, 63, 0); }
+  100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(244, 181, 63, 0); }
+}
+
+/* iOS Safari PWA Install Modal */
+.pwa-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(18, 18, 59, 0.6);
+  backdrop-filter: blur(4px);
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s var(--ease);
+}
+.pwa-modal-backdrop.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+.pwa-modal {
+  background: #ffffff;
+  border-radius: var(--r-md);
+  padding: 1.8rem;
+  max-width: 440px;
+  width: 100%;
+  box-shadow: var(--shadow-lg);
+  position: relative;
+  text-align: left;
+}
+.pwa-modal h3 {
+  font-size: 1.25rem;
+  color: var(--indigo);
+  margin: 0 0 0.6rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.pwa-modal p {
+  color: var(--ink-soft);
+  font-size: 0.92rem;
+  margin: 0 0 1rem;
+}
+.pwa-modal ol {
+  padding-left: 1.2rem;
+  margin: 0 0 1.2rem;
+  color: var(--ink);
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+.pwa-modal ol li {
+  margin-bottom: 0.45rem;
+}
+.pwa-modal .modal-close-btn {
+  width: 100%;
+}
+

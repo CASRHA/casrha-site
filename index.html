@@ -13,7 +13,13 @@
   <meta property="og:type" content="website" />
   <meta property="og:image" content="assets/outreach/hero-main.jpg" />
 
-  <link rel="icon" type="image/png" href="assets/logo/casrha-round.jpg" />
+  <link rel="icon" type="image/png" href="favicon.png" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="CASRHA" />
 
   <!-- Fonts: preconnect + display swap for speed -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -54,11 +60,17 @@
           <a href="#programs">Programs</a>
           <a href="sac.html">SAC</a>
           <a href="psetac.html">PSETAC</a>
+          <a href="certificate-request/index.html">Certificate</a>
           <a href="#impact">Impact</a>
           <a href="#team">Facilitators</a>
-          <a href="#involved">Get Involved</a>
         </nav>
-        <a href="#donate" class="btn btn--cta">Donate</a>
+        <div class="nav__actions">
+          <button data-pwa-install class="btn btn--install" style="display:none;" type="button" aria-label="Install CASRHA App">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span>Install App</span>
+          </button>
+          <a href="#donate" class="btn btn--cta">Donate</a>
+        </div>
       </div>
     </div>
   </header>
@@ -77,7 +89,7 @@
       <div class="container">
         <div class="hero__inner">
           <span class="eyebrow" style="color:#ffd0e7">A registered non-profit foundation</span>
-          <h1>Raising <span class="accent">sexually informed</span> children &amp; adolescents.</h1>
+          <h1>Children &amp; Adolescents <span class="accent">Sexual and Reproductive Health Awareness</span> (CASRHA) Foundation</h1>
           <p class="hero__sub">
             We equip parents, teachers and mentors to teach age-appropriate, culturally relevant and
             spiritually edifying <strong>Wholesome Sex Education</strong> — protecting young people from abuse,
@@ -390,7 +402,7 @@
               Every year brings a new milestone: new territories, new campuses, new schools and new churches reached
               with the message of wholesome sex education.
             </p>
-            <a href="https://register.casrhafoundation.org/dr-john-s-balogun" class="btn btn--cta" style="margin-top:1.6rem;" target="_blank" rel="noopener">Read more about Dr. John S. Balogun
+            <a href="dr-john-balogun/index.html" class="btn btn--cta" style="margin-top:1.6rem;">Read more about Dr. John S. Balogun
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
             </a>
           </div>

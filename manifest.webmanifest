@@ -1,0 +1,59 @@
+{
+  "id": "/",
+  "name": "CASRHA Foundation",
+  "short_name": "CASRHA",
+  "description": "Raising sexually informed children and adolescents through wholesome sex education.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "theme_color": "#26246F",
+  "background_color": "#ffffff",
+  "categories": ["education", "lifestyle", "nonprofit"],
+  "icons": [
+    {
+      "src": "/pwa-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-maskable-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Self-Paced Training",
+      "short_name": "Training",
+      "url": "/training/",
+      "icons": [{ "src": "/pwa-192x192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Certificate Generator",
+      "short_name": "Certificate",
+      "url": "/certificate-request/",
+      "icons": [{ "src": "/pwa-192x192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "SAC Conference",
+      "short_name": "SAC",
+      "url": "/sac.html",
+      "icons": [{ "src": "/pwa-192x192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Donate",
+      "short_name": "Donate",
+      "url": "/#donate",
+      "icons": [{ "src": "/pwa-192x192.png", "sizes": "192x192" }]
+    }
+  ]
+}

@@ -224,4 +224,128 @@
       if (Date.now() < startAt) timer = setInterval(render, 1000);
     }
   }
+
+  /* ---------- Service Worker Registration ---------- */
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/sw.js')
+        .then((reg) => {
+          // Check for background updates
+          reg.addEventListener('updatefound', () => {
+            const newWorker = reg.installing;
+            if (newWorker) {
+              newWorker.addEventListener('statechange', () => {
+                if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                  console.log('CASRHA app updated in background.');
+                }
+              });
+            }
+          });
+        })
+        .catch((err) => {
+          console.warn('SW registration note:', err);
+        });
+    });
+  }
+
+  /* ---------- Offline Connectivity Toast ---------- */
+  let offlineToast = null;
+  const updateOnlineIndicator = () => {
+    if (!navigator.onLine) {
+      if (!offlineToast) {
+        offlineToast = document.createElement('div');
+        offlineToast.className = 'offline-toast';
+        offlineToast.setAttribute('role', 'status');
+        offlineToast.innerHTML = '<span class="pulse-dot"></span> Offline mode &middot; viewing cached content';
+        document.body.appendChild(offlineToast);
+      }
+      setTimeout(() => offlineToast.classList.add('is-visible'), 50);
+    } else if (offlineToast) {
+      offlineToast.classList.remove('is-visible');
+    }
+  };
+  window.addEventListener('online', updateOnlineIndicator);
+  window.addEventListener('offline', updateOnlineIndicator);
+  if (!navigator.onLine) updateOnlineIndicator();
+
+  /* ---------- PWA In-App Install Prompt ---------- */
+  let deferredPrompt = null;
+  const installButtons = $$('[data-pwa-install]');
+  const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+
+  // Detect iOS Safari
+  const isIos = () => {
+    const userAgent = window.navigator.userAgent.toLowerCase();
+    return /iphone|ipad|ipod/.test(userAgent);
+  };
+
+  const showIosInstallModal = () => {
+    let modal = $('#pwaIosModal');
+    if (!modal) {
+      modal = document.createElement('div');
+      modal.id = 'pwaIosModal';
+      modal.className = 'pwa-modal-backdrop';
+      modal.innerHTML = `
+        <div class="pwa-modal" role="dialog" aria-modal="true" aria-labelledby="pwaModalTitle">
+          <h3 id="pwaModalTitle">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Install CASRHA App
+          </h3>
+          <p>Install the CASRHA Foundation app on your iPhone or iPad for instant offline access to training and resources:</p>
+          <ol>
+            <li>Tap the <strong>Share</strong> button <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" style="display:inline; vertical-align:middle;"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg> in Safari.</li>
+            <li>Scroll down and select <strong>Add to Home Screen</strong>.</li>
+            <li>Tap <strong>Add</strong> in the top-right corner.</li>
+          </ol>
+          <button type="button" class="btn btn--primary modal-close-btn" id="closePwaModal">Got it</button>
+        </div>
+      `;
+      document.body.appendChild(modal);
+      $('#closePwaModal').addEventListener('click', () => modal.classList.remove('is-open'));
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) modal.classList.remove('is-open');
+      });
+    }
+    modal.classList.add('is-open');
+  };
+
+  if (!isStandalone) {
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      installButtons.forEach((btn) => {
+        btn.style.display = 'inline-flex';
+      });
+    });
+
+    installButtons.forEach((btn) => {
+      // If iOS, show button right away
+      if (isIos()) {
+        btn.style.display = 'inline-flex';
+      }
+
+      btn.addEventListener('click', async (e) => {
+        e.preventDefault();
+        if (deferredPrompt) {
+          deferredPrompt.prompt();
+          const { outcome } = await deferredPrompt.userChoice;
+          if (outcome === 'accepted') {
+            installButtons.forEach((b) => (b.style.display = 'none'));
+          }
+          deferredPrompt = null;
+        } else if (isIos()) {
+          showIosInstallModal();
+        } else {
+          // Fallback guidance for desktop / other browsers
+          alert('To install, tap the install icon in your browser address bar or menu.');
+        }
+      });
+    });
+
+    window.addEventListener('appinstalled', () => {
+      installButtons.forEach((b) => (b.style.display = 'none'));
+      deferredPrompt = null;
+      console.log('CASRHA App installed successfully.');
+    });
+  }
 })();

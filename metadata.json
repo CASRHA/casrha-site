@@ -1,0 +1,8 @@
+{
+  "name": "CASRHA Foundation",
+  "description": "Raising sexually informed children and adolescents through age-appropriate, wholesome sex education.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
